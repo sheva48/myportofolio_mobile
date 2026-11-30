@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/screens/certification_form.dart';
+import 'package:myportofolio_mobile/screens/certification_list_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
@@ -80,12 +81,29 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.verified_outlined),
-            title: const Text('Tambah Sertifikasi'),
+            leading: const Icon(Icons.workspace_premium_outlined),
+            title: const Text('Lihat Sertifikasi'),
             onTap: () {
               Navigator.pop(context);
-              Navigator.pushReplacement(
+              Navigator.pushReplacement<void, void>(
                 context,
+                MaterialPageRoute(
+                  builder: (_) => const CertificationListScreen(),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.verified_outlined),
+            title: const Text('Tambah Sertifikasi'),
+            onTap: () async {
+              final navigator = Navigator.of(context);
+              navigator.pop();
+              if (!await ensureLoggedIn(navigator.context) ||
+                  !navigator.mounted) {
+                return;
+              }
+              navigator.pushReplacement(
                 MaterialPageRoute<void>(
                   builder: (context) => const CertificationFormPage(),
                 ),

@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:myportofolio_mobile/models/certification.dart';
+import 'package:myportofolio_mobile/screens/certification_list_screen.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
 
 class CertificationFormPage extends StatefulWidget {
   const CertificationFormPage({super.key});
@@ -13,6 +19,7 @@ class _CertificationFormPageState extends State<CertificationFormPage> {
   String _name = '';
   String _issuer = '';
   String _credentialUrl = '';
+  bool _isSubmitting = false;
 
   String? _validateText(String? value, String label, int maxLength) {
     final text = value?.trim() ?? '';
@@ -37,35 +44,71 @@ class _CertificationFormPageState extends State<CertificationFormPage> {
     return null;
   }
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
     _formKey.currentState!.save();
     FocusScope.of(context).unfocus();
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Ringkasan Sertifikasi'),
-        content: SingleChildScrollView(
-          child: Column(
+    setState(() => _isSubmitting = true);
+    try {
+      if (!await ensureLoggedIn(context) || !mounted) return;
+      final token = context.read<AuthState>().token;
+      if (token == null) return;
+      final saved = await context.read<ApiClient>().createCertification(
+        Certification(
+          name: _name,
+          issuer: _issuer,
+          credentialUrl: _credentialUrl,
+        ),
+        token: token,
+      );
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      final openList = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          scrollable: true,
+          title: const Text('Sertifikasi berhasil disimpan!'),
+          content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Nama Sertifikasi: $_name'),
+              Text('Nama Sertifikasi: ${saved.name}'),
               const SizedBox(height: 8),
-              Text('Penerbit: $_issuer'),
+              Text('Penerbit: ${saved.issuer}'),
               const SizedBox(height: 8),
-              Text('URL Kredensial: $_credentialUrl'),
+              Text('URL Kredensial: ${saved.credentialUrl}'),
             ],
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Tutup'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Lihat Daftar'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Tutup'),
-          ),
-        ],
-      ),
-    );
+      );
+      if (openList == true && mounted) {
+        Navigator.pushReplacement<void, void>(
+          context,
+          MaterialPageRoute(builder: (_) => const CertificationListScreen()),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(apiErrorMessage(error))));
+      if (error is ApiException && error.statusCode == 401) {
+        context.read<AuthState>().clearSession();
+        await ensureLoggedIn(context);
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -87,8 +130,10 @@ class _CertificationFormPageState extends State<CertificationFormPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextFormField(
+                  enabled: !_isSubmitting,
                   decoration: const InputDecoration(
                     labelText: 'Nama Sertifikasi',
+                    errorMaxLines: 3,
                     hintText: 'Contoh: Flutter Development',
                     border: OutlineInputBorder(),
                   ),
@@ -99,8 +144,10 @@ class _CertificationFormPageState extends State<CertificationFormPage> {
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
+                  enabled: !_isSubmitting,
                   decoration: const InputDecoration(
                     labelText: 'Penerbit',
+                    errorMaxLines: 3,
                     hintText: 'Nama lembaga penerbit sertifikasi',
                     border: OutlineInputBorder(),
                   ),
@@ -110,8 +157,10 @@ class _CertificationFormPageState extends State<CertificationFormPage> {
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
+                  enabled: !_isSubmitting,
                   decoration: const InputDecoration(
                     labelText: 'URL Kredensial',
+                    errorMaxLines: 3,
                     hintText: 'https://example.com/sertifikat',
                     border: OutlineInputBorder(),
                   ),
@@ -127,8 +176,14 @@ class _CertificationFormPageState extends State<CertificationFormPage> {
                     backgroundColor: Theme.of(context).colorScheme.primary,
                     foregroundColor: Colors.white,
                   ),
-                  onPressed: _submitForm,
-                  child: const Text('Simpan'),
+                  onPressed: _isSubmitting ? null : _submitForm,
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Simpan'),
                 ),
               ],
             ),

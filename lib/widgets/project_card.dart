@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/screens/certification_form.dart';
+import 'package:myportofolio_mobile/screens/certification_list_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
@@ -42,10 +43,18 @@ class ItemCard extends StatelessWidget {
               );
             }
           } else if (item.name == 'Tambah Sertifikasi') {
+            if (!await ensureLoggedIn(context) || !context.mounted) return;
             Navigator.push(
               context,
               MaterialPageRoute<void>(
                 builder: (context) => const CertificationFormPage(),
+              ),
+            );
+          } else if (item.name == 'Lihat Sertifikasi') {
+            Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const CertificationListScreen(),
               ),
             );
           }

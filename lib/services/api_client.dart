@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
+import 'package:myportofolio_mobile/models/certification.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 
 class ApiException implements Exception {
@@ -87,6 +88,39 @@ class ApiClient {
         as String;
   }
 
+  Future<List<Certification>> getCertifications() async {
+    final response = await _request(
+      _client.get(
+        _uri('/api/v1/certifications/'),
+        headers: {'Accept': 'application/json'},
+      ),
+    );
+    final items = jsonDecode(utf8.decode(response.bodyBytes)) as List<dynamic>;
+    return items
+        .map((item) => Certification.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Certification> createCertification(
+    Certification certification, {
+    required String token,
+  }) async {
+    final response = await _request(
+      _client.post(
+        _uri('/api/v1/certifications/'),
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Authorization': 'Token $token',
+        },
+        body: jsonEncode(certification.toJson()),
+      ),
+    );
+    return Certification.fromJson(
+      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
+    );
+  }
+
   Future<void> logout({required String token}) async {
     await _request(
       _client.post(
@@ -109,7 +143,7 @@ String apiErrorMessage(Object error) {
       0 => error.message,
       400 => 'Isian tidak diterima server. Periksa data atau kredensial kamu.',
       401 => 'Sesi berakhir. Silakan login kembali.',
-      403 => 'Akun ini tidak memiliki izin untuk menambahkan proyek.',
+      403 => 'Akun ini tidak memiliki izin untuk menambahkan data.',
       _ => 'Permintaan gagal (${error.statusCode}). Coba lagi nanti.',
     };
   }
