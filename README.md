@@ -1,6 +1,55 @@
+[![CI](https://github.com/sheva48/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/sheva48/myportofolio_mobile/actions/workflows/main.yaml)
+
 Nama: Sheva Aquila Mahardika  
 NPM: 2506622033  
 Kelas: A
+
+### Menjalankan aplikasi
+
+Backend Django: [sheva48/myportofolio](https://github.com/sheva48/myportofolio)
+
+Server PWS: https://sheva-aquila-myportofolio.pws.cs.ui.ac.id
+
+API Sertifikasi: https://sheva-aquila-myportofolio.pws.cs.ui.ac.id/api/v1/certifications/
+
+Sertifikasi melanjutkan formulir Tugas 8. Backend sebelumnya memiliki API Edukasi; API Sertifikasi ditambahkan agar sesuai dengan bagian yang dipilih. GET daftar/detail bersifat publik. POST memerlukan token akun pemilik portofolio (superuser); akun biasa tetap mendapat 403.
+
+Pada repo Django, aktifkan virtual environment lalu jalankan:
+
+```bash
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Pada repo Flutter:
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+Untuk emulator Android, gunakan `flutter run` dengan URL default `http://10.0.2.2:8000`. Untuk perangkat fisik atau backend online:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://sheva-aquila-myportofolio.pws.cs.ui.ac.id
+```
+
+Jika Flutter Web mengakses PWS, izinkan origin aplikasi pada `CORS_ALLOWED_ORIGINS` di konfigurasi produksi. Token disimpan di memori, sehingga restart aplikasi memerlukan login ulang.
+
+Buka **Lihat Sertifikasi** dari kartu atau drawer tanpa login, lalu coba tambah data. Setelah login dan Simpan berhasil, pilih **Lihat Daftar** untuk mengambil data terbaru dan membuka detailnya. Untuk menguji 401, cabut token melalui Django Admin atau shell, lalu kirim formulir; aplikasi menghapus sesi dan meminta login lagi. Logout mencabut token di server dan membersihkan sesi lokal.
+
+Pemeriksaan lokal:
+
+```bash
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+```
+
+Workflow pada [GitHub Actions](https://github.com/sheva48/myportofolio_mobile/actions) menjalankan format, analyze, dan tes, kemudian membangun APK release. Unduh **app-release-apk** dari bagian Artifacts pada run yang berhasil. Variabel repository `API_BASE_URL` diarahkan ke PWS agar APK memakai backend online. File `*.g.dart` dibuat ulang oleh CI dan tidak disimpan di Git.
 
 ### Tugas 7
 
@@ -103,7 +152,7 @@ Contoh prompt yang saya gunakan:
 - “Mengapa formulir perlu menggunakan SingleChildScrollView saat layar sempit atau keyboard muncul?”
 
 
-### Tugas 9
+### Assignment 9
 
 1. @JsonSerializable(fieldRename: FieldRename.snake) mengubah nama field Dart menjadi format JSON backend, misalnya credentialUrl menjadi credential_url. @JsonKey(includeToJson: false) mencegah id dikirim saat POST karena nilainya ditentukan Django. Model ini memusatkan konversi data dan mengurangi kesalahan dibanding menyusun Map langsung di widget, seperti salah menulis nama field URL sehingga backend menganggapnya kosong.
 
@@ -115,9 +164,9 @@ Contoh prompt yang saya gunakan:
 
 **AI Disclosure**
 
-Saya menggunakan Codex untuk membantu memahami dan menerapkan integrasi API, autentikasi token, serta penanganan error. AI juga membantu men guide dalam menambahkan endpoint Sertifikasi Django, model dan halaman Flutter, pengujian, serta draf dokumentasi. Perbedaan antara API Edukasi lama dan formulir Sertifikasi diselesaikan dengan menambahkan endpoint Sertifikasi.
+Saya menggunakan Codex untuk membantu memahami dan menerapkan integrasi API, autentikasi token, serta penanganan error. AI juga membantu menyusun endpoint Sertifikasi Django, model dan halaman Flutter, pengujian, serta draf dokumentasi. Hasilnya diperiksa dengan analyzer, tes otomatis, dan uji HTTP lokal sebelum di-commit. Perbedaan antara API Edukasi lama dan formulir Sertifikasi diselesaikan dengan menambahkan endpoint Sertifikasi.
 
-Contoh prompt yang digunakan:
+Contoh prompt untuk pendalaman konsep:
 - Bimbing saya memahami alur GET dan POST Sertifikasi dari Flutter ke Django. Apa yang perlu saya periksa di setiap langkah?
 - Bagaimana cara menentukan field model Flutter agar sesuai dengan serializer Django? Jelaskan alasannya.
 - Bantu saya menelusuri penyebab respons 401 dan memahami kapan sesi perlu dihapus.
