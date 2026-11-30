@@ -6,7 +6,9 @@ import 'test_helpers.dart';
 
 Future<void> submit(WidgetTester tester) async {
   final button = find.widgetWithText(ElevatedButton, 'Simpan');
+  await tester.pumpAndSettle();
   await tester.ensureVisible(button);
+  await tester.pumpAndSettle();
   await tester.tap(button);
   await tester.pumpAndSettle();
 }
@@ -29,7 +31,9 @@ void main() {
   testWidgets('Menolak kolom kosong, spasi, panjang berlebih, dan URL salah', (
     tester,
   ) async {
-    await tester.pumpWidget(testApp(const CertificationFormPage()));
+    await tester.pumpWidget(
+      testApp(const CertificationFormPage(), loggedIn: true),
+    );
     for (final value in ['', '   ']) {
       await fillForm(tester, name: value, issuer: value, url: value);
       await submit(tester);
@@ -73,7 +77,9 @@ void main() {
   testWidgets('Dialog menampilkan isian terbaru dan Tutup kembali ke form', (
     tester,
   ) async {
-    await tester.pumpWidget(testApp(const CertificationFormPage()));
+    await tester.pumpWidget(
+      testApp(const CertificationFormPage(), loggedIn: true),
+    );
     await fillForm(
       tester,
       name: ' Flutter Dasar ',
@@ -105,7 +111,9 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetViewInsets);
-    await tester.pumpWidget(testApp(const CertificationFormPage()));
+    await tester.pumpWidget(
+      testApp(const CertificationFormPage(), loggedIn: true),
+    );
     await fillForm(tester);
     tester.view.viewInsets = const FakeViewPadding(bottom: 280);
     await tester.pumpAndSettle();

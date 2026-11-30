@@ -21,6 +21,7 @@ void main() {
       'Lihat Proyek': Colors.blue.shade700,
       'Tambah Proyek': Colors.green.shade700,
       'Tambah Sertifikasi': Colors.purple.shade700,
+      'Lihat Sertifikasi': Colors.teal.shade700,
       'Logout': Colors.red.shade700,
     };
     for (final entry in colors.entries) {
