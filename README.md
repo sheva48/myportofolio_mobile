@@ -101,3 +101,23 @@ Contoh prompt yang saya gunakan:
 - “Apa perbedaan Navigator.push(), pushReplacement(), dan pop()? Kapan masing-masing digunakan?”
 - “Bagaimana hubungan GlobalKey<FormState>, validator, dan validate() dalam validasi formulir Flutter?”
 - “Mengapa formulir perlu menggunakan SingleChildScrollView saat layar sempit atau keyboard muncul?”
+
+
+### Tugas 9
+
+1. @JsonSerializable(fieldRename: FieldRename.snake) mengubah nama field Dart menjadi format JSON backend, misalnya credentialUrl menjadi credential_url. @JsonKey(includeToJson: false) mencegah id dikirim saat POST karena nilainya ditentukan Django. Model ini memusatkan konversi data dan mengurangi kesalahan dibanding menyusun Map langsung di widget, seperti salah menulis nama field URL sehingga backend menganggapnya kosong.
+
+2. Future diinisialisasi di initState() agar permintaan API tidak diulang setiap kali build() berjalan. Permintaan baru hanya dibuat ketika pengguna melakukan refresh atau menekan Coba lagi. ApiException digunakan agar kegagalan HTTP dapat dibedakan dari hasil kosong. Status 401, misalnya, dapat ditangani dengan menghapus sesi dan meminta login ulang.
+
+3. SessionAuthentication menggunakan cookie sesi dan memerlukan CSRF untuk operasi tulis melalui browser. TokenAuthentication mengirim token melalui header Authorization: Token <key>, sehingga lebih sederhana digunakan Flutter tanpa mengelola cookie dan CSRF. Session tetap diaktifkan untuk halaman web Django, sedangkan aplikasi mobile memakai token. Izin backend tetap berlaku: hanya pemilik portofolio yang boleh menambah sertifikasi.
+
+4. Job build menggunakan very_good_workflows untuk memasang dependensi, menjalankan generator, memeriksa format, melakukan analyze, serta menjalankan tes dengan coverage. Job build_apk berjalan setelah pemeriksaan berhasil, lalu membangun dan mengunggah APK release. Berkas *.g.dart diabaikan karena dihasilkan otomatis dari model. CI menjalankan build_runner untuk membuatnya kembali sebelum analyze dan build.
+
+**AI Disclosure**
+
+Saya menggunakan Codex untuk membantu memahami dan menerapkan integrasi API, autentikasi token, serta penanganan error. AI juga membantu men guide dalam menambahkan endpoint Sertifikasi Django, model dan halaman Flutter, pengujian, serta draf dokumentasi. Perbedaan antara API Edukasi lama dan formulir Sertifikasi diselesaikan dengan menambahkan endpoint Sertifikasi.
+
+Contoh prompt yang digunakan:
+- Bimbing saya memahami alur GET dan POST Sertifikasi dari Flutter ke Django. Apa yang perlu saya periksa di setiap langkah?
+- Bagaimana cara menentukan field model Flutter agar sesuai dengan serializer Django? Jelaskan alasannya.
+- Bantu saya menelusuri penyebab respons 401 dan memahami kapan sesi perlu dihapus.
